@@ -9,8 +9,10 @@
 
   /* ---------- данные из config.js ---------- */
   $$('[data-site]').forEach(el => { const v = S[el.dataset.site]; if (v !== undefined && v !== '') el.textContent = v; });
+  const tgUrl = S.telegram ? `https://t.me/${S.telegram}` : `https://t.me/${S.phoneRaw}`;
+  const maxUrl = S.max || `tel:${S.phoneRaw}`;
   const links = {
-    phone: `tel:${S.phoneRaw}`, whatsapp: `https://wa.me/${S.whatsapp}`, telegram: `https://t.me/${S.telegram}`,
+    phone: `tel:${S.phoneRaw}`, telegram: tgUrl, max: maxUrl,
     instagram: `https://instagram.com/${S.instagram}`, email: `mailto:${S.email}`
   };
   $$('[data-link]').forEach(el => { const h = links[el.dataset.link]; if (h) el.href = h; });
@@ -249,7 +251,7 @@
 
   /* ---------- форма заявки ---------- */
   const form = $('#leadForm'), status = $('#formStatus');
-  let via = 'whatsapp';
+  let via = 'telegram';
   $$('[data-via]', form).forEach(b => b.addEventListener('click', () => via = b.dataset.via));
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -275,13 +277,13 @@
         form.reset(); return;
       } catch (err) { status.textContent = 'Не получилось отправить — открываю мессенджер.'; }
     }
-    if (via === 'telegram') {
-      navigator.clipboard?.writeText(text).catch(() => {});
-      status.textContent = 'Текст заявки скопирован — вставьте его в чат Telegram.';
-      window.open(`https://t.me/${S.telegram}`, '_blank');
+    navigator.clipboard?.writeText(text).catch(() => {});
+    if (via === 'max') {
+      status.textContent = S.max ? 'Текст заявки скопирован — вставьте его в чат MAX.' : `Текст заявки скопирован — напишите в MAX на номер ${S.phone}.`;
+      if (S.max) window.open(S.max, '_blank');
     } else {
-      window.open(`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
-      status.textContent = 'Открыла WhatsApp с готовым сообщением — осталось нажать «Отправить».';
+      status.textContent = 'Текст заявки скопирован — вставьте его в чат Telegram.';
+      window.open(tgUrl, '_blank');
     }
   });
 
